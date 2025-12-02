@@ -177,15 +177,17 @@ const Index = () => {
             {/* Metrics Cards */}
             {hasRun && (
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-                {selectedAlgorithms.map((algo, index) => (
-                  <MetricsCard
-                    key={algo}
-                    algorithm={algo}
-                    result={results[algo]}
-                    index={index}
-                    bestMetrics={bestMetrics}
-                  />
-                ))}
+                {selectedAlgorithms.map((algo, index) => 
+                  results[algo] ? (
+                    <MetricsCard
+                      key={algo}
+                      algorithm={algo}
+                      result={results[algo]}
+                      index={index}
+                      bestMetrics={bestMetrics}
+                    />
+                  ) : null
+                )}
               </div>
             )}
 
