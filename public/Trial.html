@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disk Scheduling Algorithms</title>
+
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        input, select, button { padding: 8px; margin: 5px 0; width: 100%; }
+        .container { max-width: 600px; margin: auto; }
+        #result { margin-top: 20px; padding: 10px; background: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Disk Scheduling Simulator</h2>
+
+    <label>Enter Requests</label>
+    <input id="requests" placeholder="Example: 98,183,37,122,14,124,65,67">
+
+    <label>Initial Head Position</label>
+    <input id="head" type="number">
+
+    <label>Select Algorithm</label>
+    <select id="algo">
+        <option value="fcfs">FCFS</option>
+        <option value="sstf">SSTF</option>
+        <option value="scan">SCAN</option>
+        <option value="cscan">C-SCAN</option>
+    </select>
+
+    <button onclick="runAlgorithm()">Run</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    function runAlgorithm() {
+        let req = document.getElementById("requests").value.split(",").map(Number);
+        let head = Number(document.getElementById("head").value);
+        let algo = document.getElementById("algo").value;
+        let output = "";
+
+        if (algo === "fcfs") {
+            output = fcfs(req, head);
+        } else if (algo === "sstf") {
+            output = sstf(req, head);
+        } else if (algo === "scan") {
+            output = scan(req, head);
+        } else if (algo === "cscan") {
+            output = cscan(req, head);
+        }
+
+        document.getElementById("result").innerHTML = "<b>Output Sequence:</b> " + output.join(" → ");
+    }
+
+    function fcfs(req, head) {
+        return [head, ...req];
+    }
+
+    function sstf(req, head) {
+        let sequence = [head];
+        let pending = req.slice();
+        let current = head;
+
+        while (pending.length > 0) {
+            let nearest = pending.reduce((a, b) =>
+                Math.abs(b - current) < Math.abs(a - current) ? b : a
+            );
+            sequence.push(nearest);
+            current = nearest;
+            pending.splice(pending.indexOf(nearest), 1);
+        }
+
+        return sequence;
+    }
+
+    function scan(req, head) {
+        let left = req.filter(r => r < head).sort((a, b) => b - a);
+        let right = req.filter(r => r >= head).sort((a, b) => a - b);
+        return [head, ...right, ...left];
+    }
+
+    function cscan(req, head) {
+        let left = req.filter(r => r < head).sort((a, b) => a - b);
+        let right = req.filter(r => r >= head).sort((a, b) => a - b);
+        return [head, ...right, ...left];
+    }
+</script>
+
+</body>
+</html>
